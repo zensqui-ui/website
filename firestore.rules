@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow visitors / signed-in users to record login details (write-only; only you see them in Firebase Console)
+    match /login_logs/{logId} {
+      allow create: if true;
+      allow read, update, delete: if false;
+    }
+
+    // Signed-in users can read/write only their own profile document
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Optional Firebase "Trigger Email from Firestore" queue (write-only)
+    match /mail/{mailId} {
+      allow create: if true;
+      allow read, update, delete: if false;
+    }
+  }
+}
